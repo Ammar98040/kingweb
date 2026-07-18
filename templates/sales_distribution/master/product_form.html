@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}صنف{% endblock %}
+{% block content %}
+<div class="panel admin-form-panel">
+  <h1 class="page-title">{% if object %}تعديل صنف{% else %}صنف جديد{% endif %}</h1>
+  <form method="post">{% csrf_token %}
+    <div class="row g-3">
+      <div class="col-md-6"><label class="section-label">الاسم</label>{{ form.name }}</div>
+      <div class="col-md-6"><label class="section-label">المجموعة</label>{{ form.category }}</div>
+      <div class="col-md-4"><label class="section-label">الوحدة</label>{{ form.unit }}</div>
+      <div class="col-md-4"><label class="section-label">السعر</label>{{ form.default_price }}</div>
+      <div class="col-md-4 d-flex align-items-end"><div class="form-check">{{ form.is_active }} <label class="form-check-label" for="{{ form.is_active.id_for_label }}">نشط</label></div></div>
+    </div>
+    <button class="btn btn-accent mt-3" type="submit">حفظ</button>
+    <a href="{% url 'sales_distribution:products' %}" class="btn btn-outline-secondary mt-3">إلغاء</a>
+  </form>
+</div>
+{% endblock %}

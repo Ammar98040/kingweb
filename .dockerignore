@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+.git/
+.cursor/
+.pdf/
+pdf/
+_pdf_extract/
+staticfiles/
+*.sqlite3
+db.sqlite3
+.DS_Store
+terminals/
+agent-transcripts/

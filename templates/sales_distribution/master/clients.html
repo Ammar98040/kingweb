@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}عملاء التحليلات{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <h1 class="page-title">العملاء</h1>
+  <a href="{% url 'sales_distribution:client_create' %}" class="btn btn-sm btn-accent">+ عميل</a>
+</div>
+<div class="panel">
+  <table class="table table-sm table-dense">
+    <thead><tr><th>الرمز</th><th>الاسم</th><th>النوع</th><th></th></tr></thead>
+    <tbody>
+      {% for c in clients %}
+        <tr>
+          <td>{{ c.code }}</td><td>{{ c.name }}</td><td>{{ c.get_client_type_display }}</td>
+          <td><a href="{% url 'sales_distribution:client_edit' c.pk %}">تعديل</a></td>
+        </tr>
+      {% empty %}<tr><td colspan="4" class="text-muted">لا يوجد عملاء</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+<a href="{% url 'sales_distribution:hub' %}">رجوع</a>
+{% endblock %}

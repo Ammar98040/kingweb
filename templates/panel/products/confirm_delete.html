@@ -1,0 +1,16 @@
+{% extends "panel/base_panel.html" %}
+
+{% block title %}حذف صنف{% endblock %}
+
+{% block panel_content %}
+<div class="panel admin-form-panel">
+  <h1 class="page-title">تأكيد الحذف</h1>
+  <p class="page-sub">هل تريد حذف الصنف «{{ object }}»؟</p>
+  <p class="text-danger small">لا يمكن الحذف إذا كان الصنف مستخدماً في تقارير سابقة.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">نعم، احذف</button>
+    <a href="{% url 'distribution_sales:panel_products' %}" class="btn btn-outline-secondary">إلغاء</a>
+  </form>
+</div>
+{% endblock %}

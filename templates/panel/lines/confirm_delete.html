@@ -1,0 +1,16 @@
+{% extends "panel/base_panel.html" %}
+
+{% block title %}حذف خط{% endblock %}
+
+{% block panel_content %}
+<div class="panel admin-form-panel">
+  <h1 class="page-title">تأكيد الحذف</h1>
+  <p class="page-sub">هل تريد حذف الخط «{{ object }}»؟</p>
+  <p class="text-danger small">لا يمكن الحذف إذا كانت هناك تقارير مرتبطة بهذا الخط.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">نعم، احذف</button>
+    <a href="{% url 'distribution_sales:panel_lines' %}" class="btn btn-outline-secondary">إلغاء</a>
+  </form>
+</div>
+{% endblock %}

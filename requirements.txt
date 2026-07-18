@@ -1,0 +1,9 @@
+django>=5.0,<6.0
+django-crispy-forms>=2.3
+crispy-bootstrap5>=2024.10
+django-filter>=24.3
+django-import-export>=4.1
+gunicorn>=22.0
+whitenoise>=6.6
+dj-database-url>=2.2
+psycopg2-binary>=2.9

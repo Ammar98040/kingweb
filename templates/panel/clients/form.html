@@ -1,0 +1,49 @@
+{% extends "panel/base_panel.html" %}
+
+{% block title %}{% if object %}تعديل عميل{% else %}عميل جديد{% endif %}{% endblock %}
+
+{% block panel_content %}
+<div class="mb-3">
+  <h1 class="page-title">{% if object %}تعديل العميل{% else %}إضافة عميل{% endif %}</h1>
+  <p class="page-sub mb-0">يظهر في مصفوفة العملاء الآجل داخل التقرير اليومي</p>
+</div>
+
+<div class="panel admin-form-panel">
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="section-label" for="{{ form.name.id_for_label }}">اسم العميل</label>
+        {{ form.name }}{{ form.name.errors }}
+      </div>
+      <div class="col-md-6">
+        <label class="section-label" for="{{ form.line.id_for_label }}">خط التوزيع</label>
+        {{ form.line }}{{ form.line.errors }}
+      </div>
+      <div class="col-md-4">
+        <div class="form-check mt-4">
+          {{ form.is_credit_client }}
+          <label class="form-check-label" for="{{ form.is_credit_client.id_for_label }}">عميل آجل</label>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="form-check mt-4">
+          {{ form.is_free }}
+          <label class="form-check-label" for="{{ form.is_free.id_for_label }}">مجان</label>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="form-check mt-4">
+          {{ form.is_active }}
+          <label class="form-check-label" for="{{ form.is_active.id_for_label }}">نشط</label>
+        </div>
+      </div>
+    </div>
+    <div class="d-flex gap-2 mt-4">
+      <button type="submit" class="btn btn-accent px-4">حفظ</button>
+      <a href="{% url 'distribution_sales:panel_clients' %}" class="btn btn-outline-secondary">إلغاء</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

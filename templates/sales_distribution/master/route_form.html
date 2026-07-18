@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}خط توزيع{% endblock %}
+{% block content %}
+<div class="panel admin-form-panel">
+  <h1 class="page-title">{% if object %}تعديل خط{% else %}خط جديد{% endif %}</h1>
+  <form method="post">{% csrf_token %}
+    <div class="row g-3">
+      <div class="col-md-2"><label class="section-label">الرمز</label>{{ form.code }}</div>
+      <div class="col-md-5"><label class="section-label">اسم الخط</label>{{ form.route_name }}</div>
+      <div class="col-md-5"><label class="section-label">الموزع</label>{{ form.distributor_name }}</div>
+      <div class="col-12"><div class="form-check">{{ form.is_active }} <label class="form-check-label" for="{{ form.is_active.id_for_label }}">نشط</label></div></div>
+    </div>
+    <button class="btn btn-accent mt-3" type="submit">حفظ</button>
+    <a href="{% url 'sales_distribution:routes' %}" class="btn btn-outline-secondary mt-3">إلغاء</a>
+  </form>
+</div>
+{% endblock %}

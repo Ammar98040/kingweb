@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}المبيعات والتوزيع — التحليلات{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+  <div>
+    <h1 class="page-title">المبيعات والتوزيع</h1>
+    <p class="page-sub mb-0">إدخال يومي واحد يغذي أربع لوحات تحليلية مترابطة</p>
+  </div>
+  <a href="{% url 'sales_distribution:entry_create' %}" class="btn btn-sm btn-accent">إدخال تقرير يومي</a>
+</div>
+
+<div class="stat-strip">
+  <div class="stat-item">
+    <div class="label">مبيعات اليوم</div>
+    <div class="value">{{ aggregates.sales|default:0|floatformat:0 }}</div>
+  </div>
+  <div class="stat-item">
+    <div class="label">مردود اليوم</div>
+    <div class="value">{{ aggregates.returns|default:0|floatformat:0 }}</div>
+  </div>
+  <div class="stat-item">
+    <div class="label">التحصيل</div>
+    <div class="value">{{ aggregates.cash|default:0|floatformat:0 }}</div>
+  </div>
+  <div class="stat-item">
+    <div class="label">صافي الباقي</div>
+    <div class="value">{{ aggregates.remaining|default:0|floatformat:0 }}</div>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-3">
+    <a class="line-tile d-block" href="{% url 'sales_distribution:report_routes' %}">
+      <div class="name">1) إيرادات وراجع الخطوط</div>
+      <div class="dist">تفاصيل إيرادات وتحصيل وباقي كل خط</div>
+    </a>
+  </div>
+  <div class="col-md-3">
+    <a class="line-tile d-block" href="{% url 'sales_distribution:report_client_sales' %}">
+      <div class="name">2) مبيعات حسب العميل</div>
+      <div class="dist">تجميع صافي المبيعات لكل عميل</div>
+    </a>
+  </div>
+  <div class="col-md-3">
+    <a class="line-tile d-block" href="{% url 'sales_distribution:report_client_returns' %}">
+      <div class="name">3) مردود حسب العميل</div>
+      <div class="dist">تجميع قيمة المردود لكل عميل</div>
+    </a>
+  </div>
+  <div class="col-md-3">
+    <a class="line-tile d-block" href="{% url 'sales_distribution:report_categories' %}">
+      <div class="name">4) حسب المجموعة</div>
+      <div class="dist">مبيعات ومردود الرغيف / الروتي / …</div>
+    </a>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="panel">
+      <div class="d-flex justify-content-between align-items-center">
+        <div class="panel-title mb-0 border-0 pb-0">آخر الإدخالات</div>
+        <a href="{% url 'sales_distribution:entry_list' %}">عرض الكل</a>
+      </div>
+      <div class="table-responsive mt-2">
+        <table class="table table-sm table-dense mb-0">
+          <thead>
+            <tr>
+              <th>التاريخ</th><th>الخط</th><th>المبيعات</th><th>المردود</th><th>التحصيل</th><th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in recent %}
+              <tr>
+                <td>{{ r.date|date:"d/m/Y" }}</td>
+                <td>{{ r.route.route_name }}</td>
+                <td>{{ r.total_sales|floatformat:0 }}</td>
+                <td>{{ r.total_returns|floatformat:0 }}</td>
+                <td>{{ r.cash_collected|floatformat:0 }}</td>
+                <td><a href="{% url 'sales_distribution:entry_edit' r.pk %}">تعديل</a></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="6" class="text-muted">لا توجد إدخالات — ابدأ بإدخال تقرير يومي</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="panel">
+      <div class="panel-title">البيانات الأساسية</div>
+      <div class="quick-actions">
+        <a class="quick-action" href="{% url 'sales_distribution:categories' %}">المجموعات</a>
+        <a class="quick-action" href="{% url 'sales_distribution:products' %}">الأصناف</a>
+        <a class="quick-action" href="{% url 'sales_distribution:routes' %}">خطوط التوزيع</a>
+        <a class="quick-action" href="{% url 'sales_distribution:clients' %}">العملاء</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

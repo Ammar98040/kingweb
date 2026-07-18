@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}قائمة الإدخالات اليومية{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-end mb-3">
+  <div>
+    <h1 class="page-title">الإدخالات اليومية</h1>
+    <p class="page-sub mb-0">كل تقرير يغذي اللوحات الأربع</p>
+  </div>
+  <a href="{% url 'sales_distribution:entry_create' %}" class="btn btn-sm btn-accent">إدخال جديد</a>
+</div>
+<div class="panel">
+  <table class="table table-sm table-dense" id="sd-entries-table">
+    <thead>
+      <tr>
+        <th>التاريخ</th><th>الخط</th><th>المبيعات</th><th>المردود</th><th>التحصيل</th><th>الباقي</th><th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in reports %}
+        <tr>
+          <td data-order="{{ r.date|date:'Ymd' }}">{{ r.date|date:"d/m/Y" }}</td>
+          <td>{{ r.route.route_name }}</td>
+          <td>{{ r.total_sales|floatformat:0 }}</td>
+          <td>{{ r.total_returns|floatformat:0 }}</td>
+          <td>{{ r.cash_collected|floatformat:0 }}</td>
+          <td>{{ r.remaining_balance|floatformat:0 }}</td>
+          <td><a href="{% url 'sales_distribution:entry_edit' r.pk %}">تعديل</a></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(function(){
+  $('#sd-entries-table').DataTable({
+    language:{url:'https://cdn.datatables.net/plug-ins/1.13.8/i18n/ar.json'},
+    order:[[0,'desc']],
+    dom: 'Bfrtip',
+    buttons: ['excel']
+  });
+});
+</script>
+<link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.bootstrap5.min.css">
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.bootstrap5.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
+{% endblock %}

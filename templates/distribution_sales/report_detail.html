@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}{{ report.line.name }} — {{ report.date|date:"d/m/Y" }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+  <div>
+    <h1 class="page-title">{{ report.line.name }}</h1>
+    <p class="page-sub mb-0">
+      الموزع: {{ report.line.distributor_name }}
+      · التاريخ: {{ report.date|date:"d/m/Y" }}
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'distribution_sales:report_edit' report.pk %}" class="btn btn-sm btn-accent">تعديل</a>
+    <a href="{% url 'distribution_sales:report_list' %}" class="btn btn-sm btn-outline-secondary">رجوع</a>
+  </div>
+</div>
+
+<ul class="nav nav-tabs mb-3" role="tablist">
+  <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-withdrawals" type="button">الكميات المسحوبة</button></li>
+  <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-sales" type="button">المبيعات والمردود</button></li>
+  <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-credit" type="button">العملاء الآجل</button></li>
+  <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-cash" type="button">النقدية</button></li>
+</ul>
+
+<div class="tab-content">
+  <div class="tab-pane fade show active" id="tab-withdrawals">
+    <div class="panel">
+      <div class="table-responsive">
+        <table class="table table-sm table-dense">
+          <thead>
+            <tr>
+              <th>الصنف</th>
+              <th>الوحدة</th>
+              <th>الكمية</th>
+              <th>راجع حامي</th>
+              <th>للآجل</th>
+              <th>الصافي للبيع</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in report.withdrawal_items.all %}
+              <tr>
+                <td>{{ item.product.name }}</td>
+                <td>{{ item.product.unit_type }}{% if item.product.pack_size %}*{{ item.product.pack_size }}{% endif %}</td>
+                <td>{{ item.quantity|floatformat:0 }}</td>
+                <td>{{ item.returned_hot|floatformat:0 }}</td>
+                <td>{{ item.issued_to_credit|floatformat:0 }}</td>
+                <td>{{ item.net_sales|floatformat:0 }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="6" class="text-muted">لا توجد مسحوبات</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-pane fade" id="tab-sales">
+    <div class="row g-3">
+      <div class="col-lg-6">
+        <div class="panel">
+          <div class="panel-title">المبيعات — اجمالي {{ report.total_sales|floatformat:0 }}</div>
+          <div class="table-responsive">
+            <table class="table table-sm table-dense">
+              <thead>
+                <tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr>
+              </thead>
+              <tbody>
+                {% for item in report.sale_items.all %}
+                  <tr>
+                    <td>{{ item.product.name }}</td>
+                    <td>{{ item.quantity|floatformat:0 }}</td>
+                    <td>{{ item.price|floatformat:0 }}</td>
+                    <td>{{ item.total_amount|floatformat:0 }}</td>
+                  </tr>
+                {% empty %}
+                  <tr><td colspan="4" class="text-muted">لا توجد مبيعات</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="panel">
+          <div class="panel-title">مردود مبيعات — اجمالي {{ report.total_returns|floatformat:0 }}</div>
+          <div class="table-responsive">
+            <table class="table table-sm table-dense">
+              <thead>
+                <tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr>
+              </thead>
+              <tbody>
+                {% for item in report.return_items.all %}
+                  <tr>
+                    <td>{{ item.product.name }}</td>
+                    <td>{{ item.quantity|floatformat:0 }}</td>
+                    <td>{{ item.price|floatformat:0 }}</td>
+                    <td>{{ item.total_amount|floatformat:0 }}</td>
+                  </tr>
+                {% empty %}
+                  <tr><td colspan="4" class="text-muted">لا يوجد مردود</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-pane fade" id="tab-credit">
+    <div class="panel">
+      <div class="panel-title">العملاء الآجل</div>
+      {% if credit_matrix_rows %}
+        <div class="table-responsive">
+          <table class="table table-sm table-dense">
+            <thead>
+              <tr>
+                <th>الصنف</th>
+                {% for c in credit_clients %}<th>{{ c.name }}</th>{% endfor %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in credit_matrix_rows %}
+                <tr>
+                  <td>{{ row.product.name }}</td>
+                  {% for qty in row.quantities %}
+                    <td>{% if qty %}{{ qty|floatformat:0 }}{% else %}—{% endif %}</td>
+                  {% endfor %}
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-muted mb-0">لا توجد صروف آجل</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="tab-pane fade" id="tab-cash">
+    <div class="panel">
+      <div class="panel-title">النقدية</div>
+      <div class="stat-strip">
+        <div class="stat-item"><div class="label">السابق</div><div class="value">{{ report.previous_balance|floatformat:0 }}</div></div>
+        <div class="stat-item"><div class="label">المطلوب اليوم</div><div class="value">{{ report.required_today|floatformat:0 }}</div></div>
+        <div class="stat-item"><div class="label">الواصل</div><div class="value">{{ report.received|floatformat:0 }}</div></div>
+        <div class="stat-item"><div class="label">الباقي اليوم</div><div class="value">{{ report.remaining_today|floatformat:0 }}</div></div>
+        <div class="stat-item"><div class="label">الباقي الكلي</div><div class="value">{{ report.total_remaining|floatformat:0 }}</div></div>
+        <div class="stat-item"><div class="label">مبيعات آجل</div><div class="value">{{ report.credit_sales_amount|floatformat:0 }}</div></div>
+        <div class="stat-item"><div class="label">مجان</div><div class="value">{{ report.free_amount|floatformat:0 }}</div></div>
+        <div class="stat-item"><div class="label">فارق اليوم</div><div class="value">{{ report.diff_today|floatformat:0 }}</div></div>
+        <div class="stat-item"><div class="label">الفارق الكلي</div><div class="value">{{ report.diff_total|floatformat:0 }}</div></div>
+      </div>
+      {% if report.notes %}
+        <p class="mb-0"><strong>ملاحظات:</strong> {{ report.notes }}</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

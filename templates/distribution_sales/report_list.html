@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}قائمة التقارير{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+  <div>
+    <h1 class="page-title">التقارير اليومية</h1>
+    <p class="page-sub mb-0">بحث وترتيب وتصفية حسب الخط والتاريخ والموزع</p>
+  </div>
+  <a href="{% url 'distribution_sales:report_create' %}" class="btn btn-sm btn-accent">تقرير جديد</a>
+</div>
+
+<div class="panel">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-md-2">
+      <label class="section-label">{{ filter.form.date_from.label }}</label>
+      {{ filter.form.date_from }}
+    </div>
+    <div class="col-md-2">
+      <label class="section-label">{{ filter.form.date_to.label }}</label>
+      {{ filter.form.date_to }}
+    </div>
+    <div class="col-md-2">
+      <label class="section-label">{{ filter.form.line.label }}</label>
+      {{ filter.form.line }}
+    </div>
+    <div class="col-md-2">
+      <label class="section-label">{{ filter.form.distributor.label }}</label>
+      {{ filter.form.distributor }}
+    </div>
+    <div class="col-md-2">
+      <button type="submit" class="btn btn-sm btn-olive w-100">تصفية</button>
+    </div>
+    <div class="col-md-2">
+      <a href="{% url 'distribution_sales:report_list' %}" class="btn btn-sm btn-outline-secondary w-100">إعادة</a>
+    </div>
+  </form>
+</div>
+
+<div class="panel">
+  <div class="table-responsive">
+    <table id="reports-table" class="table table-sm table-dense table-striped w-100">
+      <thead>
+        <tr>
+          <th>التاريخ</th>
+          <th>الخط</th>
+          <th>الموزع</th>
+          <th>المبيعات</th>
+          <th>المردود</th>
+          <th>الواصل</th>
+          <th>الباقي اليوم</th>
+          <th>الباقي الكلي</th>
+          <th>فارق اليوم</th>
+          <th>إجراءات</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in reports %}
+          <tr>
+            <td data-order="{{ r.date|date:'Ymd' }}">{{ r.date|date:"d/m/Y" }}</td>
+            <td>{{ r.line.name }}</td>
+            <td>{{ r.line.distributor_name }}</td>
+            <td>{{ r.total_sales|floatformat:0 }}</td>
+            <td>{{ r.total_returns|floatformat:0 }}</td>
+            <td>{{ r.received|floatformat:0 }}</td>
+            <td>{{ r.remaining_today|floatformat:0 }}</td>
+            <td>{{ r.total_remaining|floatformat:0 }}</td>
+            <td>{{ r.diff_today|floatformat:0 }}</td>
+            <td>
+              <a href="{% url 'distribution_sales:report_detail' r.pk %}">عرض</a>
+              ·
+              <a href="{% url 'distribution_sales:report_edit' r.pk %}">تعديل</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  $(function () {
+    $('#reports-table').DataTable({
+      language: {
+        url: 'https://cdn.datatables.net/plug-ins/1.13.8/i18n/ar.json'
+      },
+      order: [[0, 'desc']],
+      pageLength: 25
+    });
+  });
+</script>
+{% endblock %}

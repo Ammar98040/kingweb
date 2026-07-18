@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}لوحة التحكم — مخابز الملك{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+  <div>
+    <h1 class="page-title">لوحة التوزيع والمبيعات</h1>
+    <p class="page-sub mb-0">ملخص يومي لكل خطوط التوزيع</p>
+  </div>
+  <form method="get" class="d-flex align-items-end gap-2">
+    <div>
+      <label class="section-label" for="dash-date">التاريخ</label>
+      <input type="date" id="dash-date" name="date" class="form-control form-control-sm"
+             value="{{ report_date|date:'Y-m-d' }}">
+    </div>
+    <button type="submit" class="btn btn-sm btn-olive">عرض</button>
+    <a href="{% url 'distribution_sales:report_create' %}" class="btn btn-sm btn-accent">تقرير جديد</a>
+  </form>
+</div>
+
+<div class="stat-strip">
+  <div class="stat-item">
+    <div class="label">اجمالي المبيعات</div>
+    <div class="value">{{ aggregates.sales|default:0|floatformat:0 }}</div>
+  </div>
+  <div class="stat-item">
+    <div class="label">اجمالي المردود</div>
+    <div class="value">{{ aggregates.returns|default:0|floatformat:0 }}</div>
+  </div>
+  <div class="stat-item">
+    <div class="label">النقدية الواصلة</div>
+    <div class="value">{{ aggregates.cash|default:0|floatformat:0 }}</div>
+  </div>
+  <div class="stat-item">
+    <div class="label">المطلوب اليوم</div>
+    <div class="value">{{ aggregates.required|default:0|floatformat:0 }}</div>
+  </div>
+  <div class="stat-item">
+    <div class="label">مبيعات آجل</div>
+    <div class="value">{{ aggregates.credit|default:0|floatformat:0 }}</div>
+  </div>
+  <div class="stat-item">
+    <div class="label">تقارير اليوم</div>
+    <div class="value">{{ reports_count }} / {{ total_lines }}</div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-title">خطوط التوزيع — {{ report_date|date:"d/m/Y" }}</div>
+  <div class="line-grid">
+    {% for card in line_cards %}
+      {% if card.report %}
+        <a class="line-tile" href="{% url 'distribution_sales:report_detail' card.report.pk %}">
+          <div class="name">{{ card.line.name }}</div>
+          <div class="dist">الموزع: {{ card.line.distributor_name }}</div>
+          <div class="meta">
+            مبيعات: {{ card.report.total_sales|floatformat:0 }}
+            · واصل: {{ card.report.received|floatformat:0 }}
+            <br>
+            الباقي الكلي: {{ card.report.total_remaining|floatformat:0 }}
+            · فارق اليوم: {{ card.report.diff_today|floatformat:0 }}
+          </div>
+        </a>
+      {% else %}
+        <a class="line-tile" href="{% url 'distribution_sales:report_create' %}?line={{ card.line.id }}">
+          <div class="name">{{ card.line.name }}</div>
+          <div class="dist">الموزع: {{ card.line.distributor_name }}</div>
+          <div class="meta text-muted">لا يوجد تقرير لهذا اليوم — اضغط للإضافة</div>
+        </a>
+      {% endif %}
+    {% empty %}
+      <p class="text-muted mb-0">لا توجد خطوط. شغّل الأمر: <code>python manage.py seed_lines</code></p>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-title">آخر التقارير</div>
+  <div class="table-responsive">
+    <table class="table table-sm table-dense table-hover mb-0">
+      <thead>
+        <tr>
+          <th>التاريخ</th>
+          <th>الخط</th>
+          <th>الموزع</th>
+          <th>المبيعات</th>
+          <th>المردود</th>
+          <th>الواصل</th>
+          <th>الباقي الكلي</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in recent_reports %}
+          <tr>
+            <td>{{ r.date|date:"d/m/Y" }}</td>
+            <td>{{ r.line.name }}</td>
+            <td>{{ r.line.distributor_name }}</td>
+            <td>{{ r.total_sales|floatformat:0 }}</td>
+            <td>{{ r.total_returns|floatformat:0 }}</td>
+            <td>{{ r.received|floatformat:0 }}</td>
+            <td>{{ r.total_remaining|floatformat:0 }}</td>
+            <td>
+              <a href="{% url 'distribution_sales:report_detail' r.pk %}">عرض</a>
+              ·
+              <a href="{% url 'distribution_sales:report_edit' r.pk %}">تعديل</a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="8" class="text-muted">لا توجد تقارير بعد.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

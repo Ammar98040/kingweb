@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}تفاصيل إيرادات وراجع الخطوط{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+  <h1 class="page-title">تفاصيل إيرادات وراجع الخطوط</h1>
+  <p class="page-sub mb-0">تقرير 1 — مشتق مباشرة من DailyRouteReport</p>
+</div>
+
+<div class="panel">
+  <form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-md-2"><label class="section-label">من تاريخ</label>{{ filter.form.date_from }}</div>
+    <div class="col-md-2"><label class="section-label">إلى تاريخ</label>{{ filter.form.date_to }}</div>
+    <div class="col-md-3"><label class="section-label">الخط</label>{{ filter.form.route }}</div>
+    <div class="col-md-2"><button class="btn btn-sm btn-olive w-100" type="submit">تصفية</button></div>
+    <div class="col-md-2"><a class="btn btn-sm btn-outline-secondary w-100" href="{% url 'sales_distribution:report_routes' %}">إعادة</a></div>
+  </form>
+
+  <div class="stat-strip mb-3">
+    <div class="stat-item"><div class="label">اجمالي إيرادات الخطوط</div><div class="value">{{ totals.sales|default:0|floatformat:0 }}</div></div>
+    <div class="stat-item"><div class="label">اجمالي راجع الخطوط</div><div class="value">{{ totals.returns|default:0|floatformat:0 }}</div></div>
+    <div class="stat-item"><div class="label">اجمالي تحصيل الخطوط</div><div class="value">{{ totals.cash|default:0|floatformat:0 }}</div></div>
+    <div class="stat-item"><div class="label">صافي الباقي</div><div class="value">{{ totals.remaining|default:0|floatformat:0 }}</div></div>
+  </div>
+
+  <table class="table table-sm table-dense w-100" id="dt-routes">
+    <thead>
+      <tr>
+        <th>التاريخ</th>
+        <th>خط التوزيع</th>
+        <th>المبيعات</th>
+        <th>المرتجع</th>
+        <th>التحصيل</th>
+        <th>الباقي</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+        <tr>
+          <td data-order="{{ r.date|date:'Ymd' }}">{{ r.date|date:"d/m/Y" }}</td>
+          <td>{{ r.route.route_name }}</td>
+          <td>{{ r.total_sales|floatformat:2 }}</td>
+          <td>{{ r.total_returns|floatformat:2 }}</td>
+          <td>{{ r.cash_collected|floatformat:2 }}</td>
+          <td>{{ r.remaining_balance|floatformat:2 }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<a href="{% url 'sales_distribution:hub' %}" class="btn btn-sm btn-outline-secondary">رجوع</a>
+{% endblock %}
+
+{% block extra_js %}
+<link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.bootstrap5.min.css">
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.bootstrap5.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
+<script>
+$(function(){
+  $('#dt-routes').DataTable({
+    language:{url:'https://cdn.datatables.net/plug-ins/1.13.8/i18n/ar.json'},
+    order:[[0,'desc']],
+    dom:'Bfrtip',
+    buttons:[{extend:'excelHtml5', title:'ايرادات_وراجع_الخطوط'}]
+  });
+});
+</script>
+{% endblock %}

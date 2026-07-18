@@ -1,0 +1,49 @@
+{% extends "panel/base_panel.html" %}
+
+{% block title %}{% if object %}تعديل صنف{% else %}صنف جديد{% endif %}{% endblock %}
+
+{% block panel_content %}
+<div class="mb-3">
+  <h1 class="page-title">{% if object %}تعديل الصنف{% else %}إضافة صنف{% endif %}</h1>
+  <p class="page-sub mb-0">بيانات الصنف تظهر مباشرة في نماذج التقارير</p>
+</div>
+
+<div class="panel admin-form-panel">
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="section-label" for="{{ form.name.id_for_label }}">اسم الصنف</label>
+        {{ form.name }}{{ form.name.errors }}
+      </div>
+      <div class="col-md-3">
+        <label class="section-label" for="{{ form.unit_type.id_for_label }}">الوحدة</label>
+        {{ form.unit_type }}{{ form.unit_type.errors }}
+      </div>
+      <div class="col-md-3">
+        <label class="section-label" for="{{ form.pack_size.id_for_label }}">حجم العبوة</label>
+        {{ form.pack_size }}{{ form.pack_size.errors }}
+      </div>
+      <div class="col-md-4">
+        <label class="section-label" for="{{ form.default_price.id_for_label }}">السعر الافتراضي</label>
+        {{ form.default_price }}{{ form.default_price.errors }}
+      </div>
+      <div class="col-md-4">
+        <label class="section-label" for="{{ form.sort_order.id_for_label }}">ترتيب العرض</label>
+        {{ form.sort_order }}{{ form.sort_order.errors }}
+      </div>
+      <div class="col-md-4 d-flex align-items-end">
+        <div class="form-check mb-2">
+          {{ form.is_active }}
+          <label class="form-check-label" for="{{ form.is_active.id_for_label }}">نشط</label>
+        </div>
+      </div>
+    </div>
+    <div class="d-flex gap-2 mt-4">
+      <button type="submit" class="btn btn-accent px-4">حفظ</button>
+      <a href="{% url 'distribution_sales:panel_products' %}" class="btn btn-outline-secondary">إلغاء</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

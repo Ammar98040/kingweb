@@ -1,0 +1,298 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if object %}تعديل تقرير{% else %}تقرير يومي جديد{% endif %}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+  <div>
+    <h1 class="page-title">{% if object %}تعديل التقرير{% else %}إدخال تقرير يومي{% endif %}</h1>
+    <p class="page-sub mb-0">المسحوبات · المبيعات · المردود · الآجل · النقدية — كلها مرتبطة بتقرير واحد</p>
+  </div>
+</div>
+
+<form method="post" id="report-form" novalidate>
+  {% csrf_token %}
+
+  {% if form.non_field_errors %}
+    <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+  {% endif %}
+
+  <div class="panel">
+    <div class="panel-title">البيانات الأساسية</div>
+    <div class="row g-3 align-items-end">
+      <div class="col-md-4">
+        <label class="section-label" for="{{ form.line.id_for_label }}">خط التوزيع</label>
+        {{ form.line }}
+        {{ form.line.errors }}
+      </div>
+      <div class="col-md-3">
+        <label class="section-label" for="{{ form.date.id_for_label }}">التاريخ</label>
+        {{ form.date }}
+        {{ form.date.errors }}
+      </div>
+      <div class="col-md-3">
+        <label class="section-label">الموزع</label>
+        <div id="distributor-label" class="form-control form-control-sm bg-light">—</div>
+      </div>
+    </div>
+  </div>
+
+  <ul class="nav nav-tabs mb-3" role="tablist">
+    <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-w" type="button">1) المسحوبات</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-s" type="button">2) المبيعات والمردود</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-c" type="button">3) العملاء الآجل</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-cash" type="button">4) النقدية</button></li>
+  </ul>
+
+  <div class="tab-content">
+    {# ========== المسحوبات ========== #}
+    <div class="tab-pane fade show active" id="tab-w">
+      <div class="panel">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <div class="panel-title mb-0 border-0 pb-0">الكميات المسحوبة</div>
+          <button type="button" class="btn btn-sm btn-olive" data-add-formset="withdrawal">+ صف</button>
+        </div>
+        {{ withdrawal_formset.management_form }}
+        <div class="table-responsive">
+          <table class="table table-sm table-dense entry-table" id="withdrawal-table">
+            <thead>
+              <tr>
+                <th>الصنف</th>
+                <th>الكمية</th>
+                <th>راجع حامي</th>
+                <th>للآجل</th>
+                <th>الصافي</th>
+                <th>حذف</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for f in withdrawal_formset %}
+                <tr class="formset-row">
+                  <td>{{ f.id }}{{ f.product }}</td>
+                  <td>{{ f.quantity }}</td>
+                  <td>{{ f.returned_hot }}</td>
+                  <td>{{ f.issued_to_credit }}</td>
+                  <td>{{ f.net_sales }}</td>
+                  <td>{% if f.DELETE %}{{ f.DELETE }}{% endif %}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <template id="withdrawal-empty-row">
+          <td>{{ withdrawal_formset.empty_form.id }}{{ withdrawal_formset.empty_form.product }}</td>
+          <td>{{ withdrawal_formset.empty_form.quantity }}</td>
+          <td>{{ withdrawal_formset.empty_form.returned_hot }}</td>
+          <td>{{ withdrawal_formset.empty_form.issued_to_credit }}</td>
+          <td>{{ withdrawal_formset.empty_form.net_sales }}</td>
+          <td>{{ withdrawal_formset.empty_form.DELETE }}</td>
+        </template>
+      </div>
+    </div>
+
+    {# ========== المبيعات والمردود ========== #}
+    <div class="tab-pane fade" id="tab-s">
+      <div class="row g-3">
+        <div class="col-lg-6">
+          <div class="panel">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div class="panel-title mb-0 border-0 pb-0">المبيعات</div>
+              <button type="button" class="btn btn-sm btn-olive" data-add-formset="sale">+ صف</button>
+            </div>
+            {{ sale_formset.management_form }}
+            <div class="table-responsive">
+              <table class="table table-sm table-dense entry-table" id="sale-table">
+                <thead>
+                  <tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th><th>حذف</th></tr>
+                </thead>
+                <tbody>
+                  {% for f in sale_formset %}
+                    <tr class="formset-row">
+                      <td>{{ f.id }}{{ f.product }}</td>
+                      <td>{{ f.quantity }}</td>
+                      <td>{{ f.price }}</td>
+                      <td>{{ f.total_amount }}</td>
+                      <td>{% if f.DELETE %}{{ f.DELETE }}{% endif %}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+                <tfoot>
+                  <tr class="footer-totals">
+                    <td colspan="3">اجمالي المبيعات</td>
+                    <td id="footer-sales-total">0</td>
+                    <td></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+            <template id="sale-empty-row">
+              <td>{{ sale_formset.empty_form.id }}{{ sale_formset.empty_form.product }}</td>
+              <td>{{ sale_formset.empty_form.quantity }}</td>
+              <td>{{ sale_formset.empty_form.price }}</td>
+              <td>{{ sale_formset.empty_form.total_amount }}</td>
+              <td>{{ sale_formset.empty_form.DELETE }}</td>
+            </template>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="panel">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div class="panel-title mb-0 border-0 pb-0">مردود مبيعات</div>
+              <button type="button" class="btn btn-sm btn-olive" data-add-formset="return">+ صف</button>
+            </div>
+            {{ return_formset.management_form }}
+            <div class="table-responsive">
+              <table class="table table-sm table-dense entry-table" id="return-table">
+                <thead>
+                  <tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th><th>حذف</th></tr>
+                </thead>
+                <tbody>
+                  {% for f in return_formset %}
+                    <tr class="formset-row">
+                      <td>{{ f.id }}{{ f.product }}</td>
+                      <td>{{ f.quantity }}</td>
+                      <td>{{ f.price }}</td>
+                      <td>{{ f.total_amount }}</td>
+                      <td>{% if f.DELETE %}{{ f.DELETE }}{% endif %}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+                <tfoot>
+                  <tr class="footer-totals">
+                    <td colspan="3">اجمالي المردود</td>
+                    <td id="footer-returns-total">0</td>
+                    <td></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+            <template id="return-empty-row">
+              <td>{{ return_formset.empty_form.id }}{{ return_formset.empty_form.product }}</td>
+              <td>{{ return_formset.empty_form.quantity }}</td>
+              <td>{{ return_formset.empty_form.price }}</td>
+              <td>{{ return_formset.empty_form.total_amount }}</td>
+              <td>{{ return_formset.empty_form.DELETE }}</td>
+            </template>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {# ========== الآجل ========== #}
+    <div class="tab-pane fade" id="tab-c">
+      <div class="panel">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <div class="panel-title mb-0 border-0 pb-0">صرف العملاء الآجل</div>
+          <button type="button" class="btn btn-sm btn-olive" data-add-formset="credit">+ صف</button>
+        </div>
+        {{ credit_formset.management_form }}
+        <div class="table-responsive">
+          <table class="table table-sm table-dense entry-table" id="credit-table">
+            <thead>
+              <tr><th>العميل</th><th>الصنف</th><th>الكمية</th><th>حذف</th></tr>
+            </thead>
+            <tbody>
+              {% for f in credit_formset %}
+                <tr class="formset-row">
+                  <td>{{ f.id }}{{ f.client }}</td>
+                  <td>{{ f.product }}</td>
+                  <td>{{ f.quantity }}</td>
+                  <td>{% if f.DELETE %}{{ f.DELETE }}{% endif %}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <template id="credit-empty-row">
+          <td>{{ credit_formset.empty_form.id }}{{ credit_formset.empty_form.client }}</td>
+          <td>{{ credit_formset.empty_form.product }}</td>
+          <td>{{ credit_formset.empty_form.quantity }}</td>
+          <td>{{ credit_formset.empty_form.DELETE }}</td>
+        </template>
+      </div>
+    </div>
+
+    {# ========== النقدية ========== #}
+    <div class="tab-pane fade" id="tab-cash">
+      <div class="panel">
+        <div class="panel-title">كتلة النقدية</div>
+        <div class="row g-3">
+          <div class="col-md-3">
+            <label class="section-label">السابق</label>
+            {{ form.previous_balance }}
+          </div>
+          <div class="col-md-3">
+            <label class="section-label">المطلوب اليوم</label>
+            {{ form.required_today }}
+          </div>
+          <div class="col-md-3">
+            <label class="section-label">الواصل</label>
+            {{ form.received }}
+          </div>
+          <div class="col-md-3">
+            <label class="section-label">الباقي اليوم</label>
+            {{ form.remaining_today }}
+          </div>
+          <div class="col-md-3">
+            <label class="section-label">الباقي الكلي</label>
+            {{ form.total_remaining }}
+          </div>
+          <div class="col-md-3">
+            <label class="section-label">مبيعات آجل</label>
+            {{ form.credit_sales_amount }}
+          </div>
+          <div class="col-md-3">
+            <label class="section-label">مجان</label>
+            {{ form.free_amount }}
+          </div>
+          <div class="col-md-3">
+            <label class="section-label">اجمالي المبيعات</label>
+            {{ form.total_sales }}
+          </div>
+          <div class="col-md-3">
+            <label class="section-label">اجمالي المردود</label>
+            {{ form.total_returns }}
+          </div>
+          <div class="col-md-3">
+            <label class="section-label">فارق اليوم</label>
+            {{ form.diff_today }}
+          </div>
+          <div class="col-md-3">
+            <label class="section-label">الفارق الكلي</label>
+            {{ form.diff_total }}
+          </div>
+          <div class="col-12">
+            <label class="section-label">ملاحظات</label>
+            {{ form.notes }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex gap-2 mt-3">
+    <button type="submit" class="btn btn-accent px-4">حفظ التقرير</button>
+    <a href="{% url 'distribution_sales:report_list' %}" class="btn btn-outline-secondary">إلغاء</a>
+  </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  window.REPORT_PRODUCTS = {{ products_json|safe }};
+  window.CLIENTS_BY_LINE = {{ clients_by_line_json|safe }};
+</script>
+<script src="{% static 'distribution_sales/js/report_calc.js' %}"></script>
+<script>
+  (function () {
+    var params = new URLSearchParams(window.location.search);
+    var lineId = params.get('line');
+    var lineSelect = document.getElementById('id_line');
+    if (lineId && lineSelect && !lineSelect.value) {
+      lineSelect.value = lineId;
+      lineSelect.dispatchEvent(new Event('change'));
+    }
+  })();
+</script>
+{% endblock %}

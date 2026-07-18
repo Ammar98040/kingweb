@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}المبيعات والمرتجعات حسب المجموعة{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+  <h1 class="page-title">المبيعات والمرتجعات حسب المجموعة</h1>
+  <p class="page-sub mb-0">تقرير 4 — تجميع حسب Product.category عبر ORM</p>
+</div>
+
+<div class="panel">
+  <form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-md-2">
+      <label class="section-label">من تاريخ</label>
+      <input type="date" name="date_from" value="{{ date_from }}" class="form-control form-control-sm">
+    </div>
+    <div class="col-md-2">
+      <label class="section-label">إلى تاريخ</label>
+      <input type="date" name="date_to" value="{{ date_to }}" class="form-control form-control-sm">
+    </div>
+    <div class="col-md-3">
+      <label class="section-label">الخط</label>
+      <select name="route" class="form-select form-select-sm">
+        <option value="">الكل</option>
+        {% for route in routes %}
+          <option value="{{ route.id }}" {% if route_id == route.id|stringformat:"s" %}selected{% endif %}>
+            {{ route.route_name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2"><button class="btn btn-sm btn-olive w-100" type="submit">تصفية</button></div>
+  </form>
+
+  <div class="stat-strip mb-3">
+    <div class="stat-item"><div class="label">اجمالي المبيعات</div><div class="value">{{ totals.sales|floatformat:0 }}</div></div>
+    <div class="stat-item"><div class="label">اجمالي المردود</div><div class="value">{{ totals.returns|floatformat:0 }}</div></div>
+  </div>
+
+  <table class="table table-sm table-dense w-100" id="dt-categories">
+    <thead>
+      <tr>
+        <th>رقم المجموعة</th>
+        <th>اسم المجموعة</th>
+        <th>قيمة المبيعات</th>
+        <th>قيمة المردود</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+        <tr>
+          <td>{{ r.code }}</td>
+          <td>{{ r.name }}</td>
+          <td>{{ r.sales|floatformat:2 }}</td>
+          <td>{{ r.returns|floatformat:2 }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<a href="{% url 'sales_distribution:hub' %}" class="btn btn-sm btn-outline-secondary">رجوع</a>
+{% endblock %}
+
+{% block extra_js %}
+<link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.bootstrap5.min.css">
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.bootstrap5.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
+<script>
+$(function(){
+  $('#dt-categories').DataTable({
+    language:{url:'https://cdn.datatables.net/plug-ins/1.13.8/i18n/ar.json'},
+    order:[[2,'desc']],
+    dom:'Bfrtip',
+    buttons:[{extend:'excelHtml5', title:'حسب_المجموعة'}]
+  });
+});
+</script>
+{% endblock %}

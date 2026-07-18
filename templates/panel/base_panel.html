@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}لوحة الإدارة — مخابز الملك{% endblock %}
+
+{% block body_class %}panel-body{% endblock %}
+
+{% block content %}
+<div class="panel-layout">
+  <aside class="panel-sidebar">
+    <div class="panel-sidebar-brand">
+      <span class="panel-eyebrow">قسم الإدارة</span>
+      <strong>لوحة التحكم</strong>
+    </div>
+    <nav class="panel-side-nav">
+      <a href="{% url 'distribution_sales:panel_home' %}"
+         class="panel-side-link {% if request.resolver_match.url_name == 'panel_home' %}active{% endif %}">
+        الرئيسية
+      </a>
+      <a href="{% url 'distribution_sales:panel_products' %}"
+         class="panel-side-link {% if 'product' in request.resolver_match.url_name %}active{% endif %}">
+        الأصناف
+      </a>
+      <a href="{% url 'distribution_sales:panel_lines' %}"
+         class="panel-side-link {% if 'line' in request.resolver_match.url_name %}active{% endif %}">
+        خطوط التوزيع
+      </a>
+      <a href="{% url 'distribution_sales:panel_clients' %}"
+         class="panel-side-link {% if 'client' in request.resolver_match.url_name %}active{% endif %}">
+        العملاء
+      </a>
+      <hr class="panel-side-hr">
+      <a href="{% url 'distribution_sales:dashboard' %}" class="panel-side-link">
+        ← العودة للتشغيل
+      </a>
+    </nav>
+  </aside>
+  <div class="panel-main">
+    {% block panel_content %}{% endblock %}
+  </div>
+</div>
+{% endblock %}

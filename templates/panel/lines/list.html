@@ -1,0 +1,42 @@
+{% extends "panel/base_panel.html" %}
+
+{% block title %}خطوط التوزيع{% endblock %}
+
+{% block panel_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+  <div>
+    <h1 class="page-title">خطوط التوزيع</h1>
+    <p class="page-sub mb-0">الخطوط السبعة والموزعون المرتبطون بها</p>
+  </div>
+  <a href="{% url 'distribution_sales:panel_line_create' %}" class="btn btn-sm btn-accent">+ خط جديد</a>
+</div>
+
+<div class="line-grid mb-3">
+  {% for line in lines %}
+    <div class="line-tile" style="cursor:default">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="name">{{ line.code }} — {{ line.name }}</div>
+          <div class="dist">الموزع: {{ line.distributor_name }}</div>
+          {% if line.area %}<div class="dist">{{ line.area }}</div>{% endif %}
+        </div>
+        {% if line.is_active %}
+          <span class="badge-status on">نشط</span>
+        {% else %}
+          <span class="badge-status off">موقوف</span>
+        {% endif %}
+      </div>
+      <div class="meta">
+        عملاء: {{ line.clients_n }} · تقارير: {{ line.reports_n }}
+      </div>
+      <div class="mt-2 d-flex gap-2">
+        <a href="{% url 'distribution_sales:panel_line_edit' line.pk %}" class="btn btn-sm btn-olive">تعديل</a>
+        <a href="{% url 'distribution_sales:panel_clients' %}?line={{ line.pk }}" class="btn btn-sm btn-outline-secondary">العملاء</a>
+        <a href="{% url 'distribution_sales:panel_line_delete' line.pk %}" class="btn btn-sm btn-outline-danger">حذف</a>
+      </div>
+    </div>
+  {% empty %}
+    <p class="text-muted">لا توجد خطوط. أضف خطاً أو شغّل seed_lines.</p>
+  {% endfor %}
+</div>
+{% endblock %}
